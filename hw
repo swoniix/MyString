@@ -1,0 +1,139 @@
+#include <iostream>
+using namespace std;
+class MyString
+{
+  char *str;
+  int length;
+
+public:
+  MyString()
+  {
+    length = 80;
+    str = new char[length];
+  }
+  MyString(int size)
+  {
+    length = size;
+    str = new char[length];
+  }
+  MyString(const char *st)
+  {
+    length = strlen(st);
+    str = new char[strlen(st) + 1];
+    strcpy(str, st);
+  }
+  MyString(const MyString &obj) // конструктор копирования
+  {
+    length = obj.length;
+    str = new char[length + 1];
+    strcpy(str, obj.str);
+  }
+  ~MyString()
+  {
+    delete[] str;
+  }
+  MyString(MyString &&obj) // конструктор переноса
+  {
+    str = obj.str;
+    obj.str = nullptr;
+    length = obj.length;
+    obj.length = 0;
+    cout << "Move Constructor: " << endl;
+  }
+  bool MyStrStr(const char *str) // поиск подстроки в строке
+  {
+    const char *s = strstr(this->str, str);
+    if (s != nullptr)
+    {
+      return true;
+    }
+    return false;
+  }
+  void Print()
+  {
+    cout << str << endl;
+  }
+  void MyDelChr(char c) // поиск символа в строке
+  {
+    int count = 0;
+    for (int i = 0; i < length; i++)
+    {
+      if (str[i] == c)
+      {
+        count++;
+      }
+    }
+    int newsize = length - count;
+    char *newstr = new char[newsize + 1];
+    int j = 0;
+    for (int i = 0; i < length + 1; i++)
+    {
+      if (str[i] != c)
+      {
+        newstr[j] = str[i];
+        j++;
+      }
+    }
+    delete[] str;
+    str = newstr;
+    length = newsize;
+  }
+  int MyStrCmp(MyString &b) // сравнение строк
+  {
+    int cmp = strcmp(str, b.str);
+    if (cmp > 0)
+    {
+      return 1;
+    }
+    if (cmp < 0)
+    {
+      return -1;
+    }
+    return 0;
+  }
+  void MyStrcpy(MyString &obj) // копиррование
+  {
+    str = new char[strlen(obj.str) + 1];
+    strcpy(str, obj.str);
+    cout << "Copy constructor!";
+  }
+  int MyStrLen() // возвращение длины строки
+  {
+    return strlen(str);
+  }
+  void MyStrCat(MyString &b) // обьединение строкк
+  {
+    int newLength = strlen(str) + strlen(b.str);
+    char *newStr = new char[newLength + 1];
+    strcpy(newStr, str);
+    strcat(newStr, b.str);
+    delete[] str;
+    str = newStr;
+    length = newLength;
+  }
+};
+int main()
+{
+  MyString obj1("Hello World");
+  obj1.Print();
+  MyString obj2 = obj1;
+  obj2.Print();
+  cout << "Str: " << obj2.MyStrStr("Wo") << endl;
+  MyString obj3("Bye World");
+  MyString obj4 = move(obj3);
+  obj4.Print();
+  MyString obj5("Hello World");
+  obj5.MyDelChr('l');
+  cout << "Delete symbol: ";
+  obj5.Print();
+  cout << "Copy: ";
+  obj1.MyStrcpy(obj3);
+  obj1.Print();
+  MyString obj6("Hello ");
+  MyString obj7("World");
+  obj6.MyStrCat(obj7);
+  cout << "Concat: ";
+  obj6.Print();
+  cout << "Length: " << obj6.MyStrLen() << endl;
+}
+
